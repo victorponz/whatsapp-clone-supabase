@@ -203,3 +203,41 @@ $(document).ready(function () {
     subscribeToUsers();
     loadContacts();
 });
+
+// ─────────────────────────────────────────────
+//  Selector de emojis
+// ─────────────────────────────────────────────
+$(document).ready(function () {
+    const picker = document.getElementById('emoji-picker');
+    const button = document.getElementById('emoji-button');
+    const input  = document.querySelector('form#send-message input[type="text"], form#send-message textarea');
+    if (!picker || !button || !input) return;
+
+    function togglePicker(show) {
+        picker.style.display = show ? 'block' : 'none';
+    }
+
+    button.addEventListener('click', function (e) {
+        e.stopPropagation();
+        togglePicker(picker.style.display === 'none');
+    });
+
+    // Inserta el emoji en la posición del cursor
+    picker.addEventListener('emoji-click', function (e) {
+        const emoji = e.detail.unicode;
+        const start = input.selectionStart ?? input.value.length;
+        const end   = input.selectionEnd ?? input.value.length;
+        input.value = input.value.slice(0, start) + emoji + input.value.slice(end);
+        const pos = start + emoji.length;
+        input.focus();
+        input.setSelectionRange(pos, pos);
+    });
+
+    // Cerrar al hacer clic fuera o pulsar Escape
+    document.addEventListener('click', function (e) {
+        if (!document.getElementById('emoji-wrapper').contains(e.target)) togglePicker(false);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') togglePicker(false);
+    });
+});
